@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jersey Designer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+            background: #f8faf9;
+            min-height: 100vh;
+        }
+
+        /* HOME PAGE */
+        .home-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #1a3a2e 0%, #2d5a47 100%);
+        }
+
+        .home-page h1 {
+            font-size: 3.5rem;
+            color: #ffffff;
+            margin-bottom: 16px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .home-page p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.7;
+            max-width: 580px;
+            margin: 0 auto 48px;
+            font-weight: 400;
+        }
+
+        .start-btn {
+            background: #4a9d7e;
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .start-btn:hover {
+            background: #3d8569;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 157, 126, 0.3);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        /* CUSTOMIZATION PAGE */
+        .customization-page {
+            display: none;
+            min-height: 100vh;
+            background: #f8faf9;
+        }
+
+        .customization-page.active {
+            display: block;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 32px;
+            border-bottom: 1px solid #e8ebe9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            color: #1a3a2e;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .back-btn {
+            background: transparent;
+            color: #4a9d7e;
+            border: 1px solid #d4e3dc;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .back-btn:hover {
+            background: #f0f7f4;
+            border-color: #4a9d7e;
+            color: #3d8569;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 0;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            min-height: calc(100vh - 61px);
+        }
+
+        .controls-section {
+            padding: 32px;
+            background: white;
+            border-right: 1px solid #e8ebe9;
+            overflow-y: auto;
+        }
+
+        .controls-section h3 {
+            color: #1a3a2e;
+            margin-bottom: 32px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .control-group {
+            margin-bottom: 32px;
+        }
+
+        .control-group label {
+            display: block;
+            color: #2d5a47;
+            font-weight: 500;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            letter-spacing: 0.2px;
+        }
+
+        .control-group input[type="text"],
+        .control-group input[type="number"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e8ebe9;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background: #f8faf9;
+            font-family: inherit;
+            color: #1a3a2e;
+        }
+
+        .control-group input:focus {
+            outline: none;
+            border-color: #4a9d7e;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(74, 157, 126, 0.1);
+        }
+
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .color-option {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .color-option.active {
+            border-color: #4a9d7e;
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px rgba(74, 157, 126, 0.15);
+        }
+
+        .color-option.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .pattern-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .pattern-option {
+            padding: 12px 16px;
+            border: 1px solid #e8ebe9;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #f8faf9;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            text-align: center;
+            font-weight: 500;
+            color: #5a7a6b;
+        }
+
+        .pattern-option:hover {
+            border-color: #4a9d7e;
+            background: white;
+            color: #2d5a47;
+        }
+
+        .pattern-option.active {
+            background: #4a9d7e;
+            color: white;
+            border-color: #4a9d7e;
+        }
+
+        /* JERSEY PREVIEW */
+        .preview-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 40px;
+            background: linear-gradient(135deg, #f8faf9 0%, #eef4f1 100%);
+        }
+
+        .preview-section h3 {
+            color: #1a3a2e;
+            margin-bottom: 48px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .jersey-container {
+            position: relative;
+            width: 450px;
+            height: 550px;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 24px rgba(26, 58, 46, 0.08);
+        }
+
+        .jersey-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 8px 24px rgba(26, 58, 46, 0.12));
+        }
+
+        .jersey-text-number {
+            position: absolute;
+            top: 58%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 160px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 
+                4px 4px 0 #000,
+                -2px -2px 0 #000,  
+                2px -2px 0 #000,
+                -2px 2px 0 #000,
+                2px 2px 0 #000,
+                6px 6px 12px rgba(0, 0, 0, 0.6);
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            pointer-events: none;
+            letter-spacing: -8px;
+        }
+
+        .jersey-text-name {
+            position: absolute;
+            top: 37%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 
+                3px 3px 0 #000,
+                -1px -1px 0 #000,  
+                1px -1px 0 #000,
+                -1px 1px 0 #000,
+                1px 1px 0 #000,
+                4px 4px 8px rgba(0, 0, 0, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            pointer-events: none;
+            font-family: 'Arial Black', sans-serif;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-section {
+                border-right: none;
+                border-bottom: 1px solid #e8ebe9;
+            }
+
+            .jersey-container {
+                width: 380px;
+                height: 465px;
+                padding: 32px;
+            }
+
+            .jersey-text-number {
+                font-size: 135px;
+            }
+
+            .jersey-text-name {
+                font-size: 27px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .home-page h1 {
+                font-size: 2.5rem;
+            }
+
+            .home-page p {
+                font-size: 1rem;
+            }
+
+            .header {
+                padding: 16px 20px;
+            }
+
+            .header h2 {
+                font-size: 1.2rem;
+            }
+
+            .controls-section {
+                padding: 24px 20px;
+            }
+
+            .jersey-container {
+                width: 320px;
+                height: 392px;
+                padding: 24px;
+            }
+
+            .jersey-text-number {
+                font-size: 110px;
+            }
+
+            .jersey-text-name {
+                font-size: 23px;
+            }
+
+            .pattern-options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HOME PAGE -->
+    <div class="home-page" id="homePage">
+        <h1>⚽ Jersey Designer</h1>
+        <p>
+            Crea e personalizza la tua maglia da calcio! Scegli i colori, aggiungi il tuo nome e numero, 
+            e crea una divisa unica che rappresenta il tuo stile. Perfetto per progetti scolastici e squadre sportive.
+        </p>
+        <button class="start-btn" onclick="showCustomization()">Inizia a Creare</button>
+    </div>
+
+    <!-- CUSTOMIZATION PAGE -->
+    <div class="customization-page" id="customizationPage">
+        <div class="header">
+            <h2>⚽ Jersey Designer</h2>
+            <button class="back-btn" onclick="showHome()">← Torna Indietro</button>
+        </div>
+
+        <div class="main-content">
+            <div class="controls-section">
+                <h3>Personalizza la Maglia</h3>
+
+                <!-- Jersey Color -->
+                <div class="control-group">
+                    <label>Colore Principale</label>
+                    <div class="color-options">
+                        <div class="color-option active" style="background: #DC143C;" onclick="changeColor('#DC143C', this)" title="Rosso"></div>
+                        <div class="color-option" style="background: #1E88E5;" onclick="changeColor('#1E88E5', this)" title="Blu"></div>
+                        <div class="color-option" style="background: #43A047;" onclick="changeColor('#43A047', this)" title="Verde"></div>
+                        <div class="color-option" style="background: #FFB300;" onclick="changeColor('#FFB300', this)" title="Giallo"></div>
+                        <div class="color-option" style="background: #8E24AA;" onclick="changeColor('#8E24AA', this)" title="Viola"></div>
+                        <div class="color-option" style="background: #F4511E;" onclick="changeColor('#F4511E', this)" title="Arancione"></div>
+                        <div class="color-option" style="background: #212121;" onclick="changeColor('#212121', this)" title="Nero"></div>
+                        <div class="color-option" style="background: #FFFFFF; border: 2px solid #ddd;" onclick="changeColor('#FFFFFF', this)" title="Bianco"></div>
+                    </div>
+                </div>
+
+                <!-- Player Name -->
+                <div class="control-group">
+                    <label>Nome Giocatore</label>
+                    <input type="text" id="playerName" placeholder="Inserisci il nome" maxlength="12" oninput="updateName()">
+                </div>
+
+                <!-- Jersey Number -->
+                <div class="control-group">
+                    <label>Numero Maglia</label>
+                    <input type="number" id="jerseyNumber" placeholder="0-99" min="0" max="99" value="10" oninput="updateNumber()">
+                </div>
+
+                <!-- Pattern -->
+                <div class="control-group">
+                    <label>Pattern/Design</label>
+                    <div class="pattern-options">
+                        <div class="pattern-option active" onclick="changePattern('none', this)">Nessuno</div>
+                        <div class="pattern-option" onclick="changePattern('stripes', this)">Righe</div>
+                        <div class="pattern-option" onclick="changePattern('horizontal', this)">Orizzontale</div>
+                        <div class="pattern-option" onclick="changePattern('dots', this)">Pois</div>
+                        <div class="pattern-option" onclick="changePattern('diagonal', this)">Diagonale</div>
+                        <div class="pattern-option" onclick="changePattern('chevron', this)">Chevron</div>
+                        <div class="pattern-option" onclick="changePattern('check', this)">Scacchi</div>
+                        <div class="pattern-option" onclick="changePattern('hexagon', this)">Esagoni</div>
+                        <div class="pattern-option" onclick="changePattern('gradient', this)">Gradiente</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h3>Anteprima Live</h3>
+                <div class="jersey-container">
+                    <svg class="jersey-svg" viewBox="0 0 500 600" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <!-- Pattern definitions -->
+                            <pattern id="stripesPattern" patternUnits="userSpaceOnUse" width="50" height="50" patternTransform="rotate(45)">
+                                <rect width="25" height="50" fill="rgba(255,255,255,0.12)"/>
+                            </pattern>
+                            <pattern id="dotsPattern" patternUnits="userSpaceOnUse" width="25" height="25">
+                                <circle cx="12.5" cy="12.5" r="4" fill="rgba(255,255,255,0.15)"/>
+                            </pattern>
+                            <pattern id="diagonalPattern" patternUnits="userSpaceOnUse" width="40" height="40" patternTransform="rotate(-45)">
+                                <rect width="20" height="40" fill="rgba(255,255,255,0.12)"/>
+                            </pattern>
+                            <pattern id="chevronPattern" patternUnits="userSpaceOnUse" width="60" height="40">
+                                <path d="M 0 0 L 30 20 L 0 40" stroke="rgba(255,255,255,0.15)" stroke-width="8" fill="none"/>
+                                <path d="M 30 0 L 60 20 L 30 40" stroke="rgba(255,255,255,0.15)" stroke-width="8" fill="none"/>
+                            </pattern>
+                            <pattern id="checkPattern" patternUnits="userSpaceOnUse" width="30" height="30">
+                                <rect width="15" height="15" fill="rgba(255,255,255,0.1)"/>
+                                <rect x="15" y="15" width="15" height="15" fill="rgba(255,255,255,0.1)"/>
+                            </pattern>
+                            <pattern id="horizontalPattern" patternUnits="userSpaceOnUse" width="50" height="30">
+                                <rect y="0" width="50" height="15" fill="rgba(255,255,255,0.12)"/>
+                            </pattern>
+                            <linearGradient id="gradientPattern" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:rgba(255,255,255,0.2);stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:rgba(255,255,255,0);stop-opacity:0" />
+                                <stop offset="100%" style="stop-color:rgba(0,0,0,0.2);stop-opacity:1" />
+                            </linearGradient>
+                            <pattern id="hexagonPattern" patternUnits="userSpaceOnUse" width="40" height="35">
+                                <path d="M 20 0 L 30 8.75 L 30 26.25 L 20 35 L 10 26.25 L 10 8.75 Z" 
+                                      stroke="rgba(255,255,255,0.15)" 
+                                      stroke-width="1.5" 
+                                      fill="none"/>
+                            </pattern>
+                            
+                            <!-- Fabric texture -->
+                            <filter id="fabricTexture">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" seed="1" />
+                                <feColorMatrix type="saturate" values="0"/>
+                                <feComponentTransfer>
+                                    <feFuncA type="discrete" tableValues="0 0 0 0 1"/>
+                                </feComponentTransfer>
+                            </filter>
+                            
+                            <!-- Gradients for realistic depth -->
+                            <linearGradient id="bodyGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:rgba(0,0,0,0.3);stop-opacity:1" />
+                                <stop offset="10%" style="stop-color:rgba(0,0,0,0.15);stop-opacity:1" />
+                                <stop offset="35%" style="stop-color:rgba(255,255,255,0.15);stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:rgba(255,255,255,0.2);stop-opacity:1" />
+                                <stop offset="65%" style="stop-color:rgba(255,255,255,0.15);stop-opacity:1" />
+                                <stop offset="90%" style="stop-color:rgba(0,0,0,0.15);stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:rgba(0,0,0,0.3);stop-opacity:1" />
+                            </linearGradient>
+                            
+                            <linearGradient id="sleeveLeftGradient" x1="100%" y1="0%" x2="0%" y2="0%">
+                                <stop offset="0%" style="stop-color:rgba(0,0,0,0.4);stop-opacity:1" />
+                                <stop offset="40%" style="stop-color:rgba(0,0,0,0.2);stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:rgba(255,255,255,0.1);stop-opacity:1" />
+                            </linearGradient>
+                            
+                            <linearGradient id="sleeveRightGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:rgba(0,0,0,0.4);stop-opacity:1" />
+                                <stop offset="40%" style="stop-color:rgba(0,0,0,0.2);stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:rgba(255,255,255,0.1);stop-opacity:1" />
+                            </linearGradient>
+
+                            <linearGradient id="verticalGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:rgba(255,255,255,0.1);stop-opacity:1" />
+                                <stop offset="30%" style="stop-color:rgba(0,0,0,0);stop-opacity:0" />
+                                <stop offset="70%" style="stop-color:rgba(0,0,0,0);stop-opacity:0" />
+                                <stop offset="100%" style="stop-color:rgba(0,0,0,0.15);stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        
+                        <!-- LEFT SLEEVE - Realistic tubular shape -->
+                        <g id="leftSleeveGroup">
+                            <!-- Main sleeve body -->
+                            <path d="M 115 150 
+                                     Q 90 155 70 165
+                                     L 45 185
+                                     Q 30 195 25 210
+                                     L 20 235
+                                     Q 18 250 22 260
+                                     L 35 270
+                                     Q 45 275 60 273
+                                     L 95 265
+                                     Q 110 262 120 250
+                                     L 125 180
+                                     Q 125 165 115 150 Z" 
+                                  fill="#DC143C" 
+                                  stroke="rgba(0,0,0,0.3)" 
+                                  stroke-width="2"/>
+                            
+                            <!-- Sleeve gradient overlay -->
+                            <path d="M 115 150 
+                                     Q 90 155 70 165
+                                     L 45 185
+                                     Q 30 195 25 210
+                                     L 20 235
+                                     Q 18 250 22 260
+                                     L 35 270
+                                     Q 45 275 60 273
+                                     L 95 265
+                                     Q 110 262 120 250
+                                     L 125 180
+                                     Q 125 165 115 150 Z" 
+                                  fill="url(#sleeveLeftGradient)" 
+                                  opacity="0.8"/>
+                            
+                            <!-- Sleeve cuff/hem -->
+                            <ellipse cx="41" cy="267" rx="20" ry="12" 
+                                     fill="rgba(0,0,0,0.2)" 
+                                     transform="rotate(-25 41 267)"/>
+                            <path d="M 25 262 Q 35 268 48 265 Q 58 262 62 255" 
+                                  stroke="rgba(0,0,0,0.3)" 
+                                  stroke-width="3" 
+                                  fill="none"/>
+                            
+                            <!-- Sleeve wrinkles -->
+                            <path d="M 70 180 Q 60 195 55 210" 
+                                  stroke="rgba(0,0,0,0.15)" 
+                                  stroke-width="1.5" 
+                                  fill="none"/>
+                            <path d="M 50 200 Q 45 215 42 230" 
+                                  stroke="rgba(0,0,0,0.12)" 
+                                  stroke-width="1.2" 
+                                  fill="none"/>
+                            <path d="M 85 170 Q 80 185 75 200" 
+                                  stroke="rgba(255,255,255,0.08)" 
+                                  stroke-width="1" 
+                                  fill="none"/>
+                        </g>
+                        
+                        <!-- RIGHT SLEEVE - Realistic tubular shape -->
+                        <g id="rightSleeveGroup">
+                            <!-- Main sleeve body -->
+                            <path d="M 385 150 
+                                     Q 410 155 430 165
+                                     L 455 185
+                                     Q 470 195 475 210
+                                     L 480 235
+                                     Q 482 250 478 260
+                                     L 465 270
+                                     Q 455 275 440 273
+                                     L 405 265
+                                     Q 390 262 380 250
+                                     L 375 180
+                                     Q 375 165 385 150 Z" 
+                                  fill="#DC143C" 
+                                  stroke="rgba(0,0,0,0.3)" 
+                                  stroke-width="2"/>
+                            
+                            <!-- Sleeve gradient overlay -->
+                            <path d="M 385 150 
+                                     Q 410 155 430 165
+                                     L 455 185
+                                     Q 470 195 475 210
+                                     L 480 235
+                                     Q 482 250 478 260
+                                     L 465 270
+                                     Q 455 275 440 273
+                                     L 405 265
+                                     Q 390 262 380 250
+                                     L 375 180
+                                     Q 375 165 385 150 Z" 
+                                  fill="url(#sleeveRightGradient)" 
+                                  opacity="0.8"/>
+                            
+                            <!-- Sleeve cuff/hem -->
+                            <ellipse cx="459" cy="267" rx="20" ry="12" 
+                                     fill="rgba(0,0,0,0.2)" 
+                                     transform="rotate(25 459 267)"/>
+                            <path d="M 475 262 Q 465 268 452 265 Q 442 262 438 255" 
+                                  stroke="rgba(0,0,0,0.3)" 
+                                  stroke-width="3" 
+                                  fill="none"/>
+                            
+                            <!-- Sleeve wrinkles -->
+                            <path d="M 430 180 Q 440 195 445 210" 
+                                  stroke="rgba(0,0,0,0.15)" 
+                                  stroke-width="1.5" 
+                                  fill="none"/>
+                            <path d="M 450 200 Q 455 215 458 230" 
+                                  stroke="rgba(0,0,0,0.12)" 
+                                  stroke-width="1.2" 
+                                  fill="none"/>
+                            <path d="M 415 170 Q 420 185 425 200" 
+                                  stroke="rgba(255,255,255,0.08)" 
+                                  stroke-width="1" 
+                                  fill="none"/>
+                        </g>
+                        
+                        <!-- MAIN BODY - Realistic jersey shape -->
+                        <g id="mainBodyGroup">
+                            <!-- Main jersey body -->
+                            <path id="jerseyBody" 
+                                  d="M 115 150
+                                     L 140 145
+                                     Q 180 140 250 140
+                                     Q 320 140 360 145
+                                     L 385 150
+                                     L 395 170
+                                     Q 405 200 415 240
+                                     L 440 480
+                                     Q 445 520 440 545
+                                     L 435 565
+                                     Q 430 575 420 580
+                                     L 330 585
+                                     Q 250 588 170 585
+                                     L 80 580
+                                     Q 70 575 65 565
+                                     L 60 545
+                                     Q 55 520 60 480
+                                     L 85 240
+                                     Q 95 200 105 170
+                                     L 115 150 Z" 
+                                  fill="#DC143C" 
+                                  stroke="rgba(0,0,0,0.4)" 
+                                  stroke-width="2.5"/>
+                            
+                            <!-- Side panels for 3D depth (left) -->
+                            <path d="M 115 150
+                                     L 105 170
+                                     Q 95 200 85 240
+                                     L 60 480
+                                     Q 58 500 60 520
+                                     L 63 545
+                                     L 75 543
+                                     Q 73 520 75 500
+                                     L 95 280
+                                     Q 100 240 108 200
+                                     L 118 165
+                                     L 115 150 Z" 
+                                  fill="rgba(0,0,0,0.25)"/>
+                            
+                            <!-- Side panels for 3D depth (right) -->
+                            <path d="M 385 150
+                                     L 395 170
+                                     Q 405 200 415 240
+                                     L 440 480
+                                     Q 442 500 440 520
+                                     L 437 545
+                                     L 425 543
+                                     Q 427 520 425 500
+                                     L 405 280
+                                     Q 400 240 392 200
+                                     L 382 165
+                                     L 385 150 Z" 
+                                  fill="rgba(0,0,0,0.25)"/>
+                            
+                            <!-- Horizontal gradient for depth -->
+                            <path d="M 115 150
+                                     L 140 145
+                                     Q 180 140 250 140
+                                     Q 320 140 360 145
+                                     L 385 150
+                                     L 395 170
+                                     Q 405 200 415 240
+                                     L 440 480
+                                     Q 445 520 440 545
+                                     L 435 565
+                                     Q 430 575 420 580
+                                     L 330 585
+                                     Q 250 588 170 585
+                                     L 80 580
+                                     Q 70 575 65 565
+                                     L 60 545
+                                     Q 55 520 60 480
+                                     L 85 240
+                                     Q 95 200 105 170
+                                     L 115 150 Z" 
+                                  fill="url(#bodyGradient)" 
+                                  opacity="0.6"/>
+                            
+                            <!-- Vertical gradient -->
+                            <path d="M 115 150
+                                     L 140 145
+                                     Q 180 140 250 140
+                                     Q 320 140 360 145
+                                     L 385 150
+                                     L 395 170
+                                     Q 405 200 415 240
+                                     L 440 480
+                                     Q 445 520 440 545
+                                     L 435 565
+                                     Q 430 575 420 580
+                                     L 330 585
+                                     Q 250 588 170 585
+                                     L 80 580
+                                     Q 70 575 65 565
+                                     L 60 545
+                                     Q 55 520 60 480
+                                     L 85 240
+                                     Q 95 200 105 170
+                                     L 115 150 Z" 
+                                  fill="url(#verticalGradient)" 
+                                  opacity="0.5"/>
+                            
+                            <!-- Pattern overlay -->
+                            <path id="patternOverlay" 
+                                  d="M 115 150
+                                     L 140 145
+                                     Q 180 140 250 140
+                                     Q 320 140 360 145
+                                     L 385 150
+                                     L 395 170
+                                     Q 405 200 415 240
+                                     L 440 480
+                                     Q 445 520 440 545
+                                     L 435 565
+                                     Q 430 575 420 580
+                                     L 330 585
+                                     Q 250 588 170 585
+                                     L 80 580
+                                     Q 70 575 65 565
+                                     L 60 545
+                                     Q 55 520 60 480
+                                     L 85 240
+                                     Q 95 200 105 170
+                                     L 115 150 Z" 
+                                  fill="none" 
+                                  opacity="0.9"/>
+                            
+                            <!-- Fabric texture -->
+                            <path d="M 115 150
+                                     L 140 145
+                                     Q 180 140 250 140
+                                     Q 320 140 360 145
+                                     L 385 150
+                                     L 395 170
+                                     Q 405 200 415 240
+                                     L 440 480
+                                     Q 445 520 440 545
+                                     L 435 565
+                                     Q 430 575 420 580
+                                     L 330 585
+                                     Q 250 588 170 585
+                                     L 80 580
+                                     Q 70 575 65 565
+                                     L 60 545
+                                     Q 55 520 60 480
+                                     L 85 240
+                                     Q 95 200 105 170
+                                     L 115 150 Z" 
+                                  fill="white" 
+                                  opacity="0.02" 
+                                  filter="url(#fabricTexture)"/>
+                            
+                            <!-- Realistic highlights -->
+                            <ellipse cx="320" cy="280" rx="70" ry="110" 
+                                     fill="rgba(255,255,255,0.12)" 
+                                     opacity="0.7"/>
+                            <ellipse cx="290" cy="200" rx="50" ry="60" 
+                                     fill="rgba(255,255,255,0.1)" 
+                                     opacity="0.6"/>
+                            
+                            <!-- Body wrinkles and folds -->
+                            <path d="M 160 260 Q 210 265 260 260" 
+                                  stroke="rgba(0,0,0,0.08)" 
+                                  stroke-width="2" 
+                                  fill="none"/>
+                            <path d="M 240 260 Q 290 265 340 260" 
+                                  stroke="rgba(0,0,0,0.08)" 
+                                  stroke-width="2" 
+                                  fill="none"/>
+                            <path d="M 170 360 Q 220 365 270 360" 
+                                  stroke="rgba(0,0,0,0.06)" 
+                                  stroke-width="1.5" 
+                                  fill="none"/>
+                            <path d="M 230 360 Q 280 365 330 360" 
+                                  stroke="rgba(0,0,0,0.06)" 
+                                  stroke-width="1.5" 
+                                  fill="none"/>
+                            <path d="M 180 460 Q 230 463 280 460" 
+                                  stroke="rgba(0,0,0,0.05)" 
+                                  stroke-width="1.5" 
+                                  fill="none"/>
+                            <path d="M 220 460 Q 270 463 320 460" 
+                                  stroke="rgba(0,0,0,0.05)" 
+                                  stroke-width="1.5" 
+                                  fill="none"/>
+                        </g>
+                        
+                        <!-- V-NECK COLLAR - Realistic design -->
+                        <g id="collarGroup">
+                            <!-- Collar shadow -->
+                            <path d="M 210 145 
+                                     Q 220 155 230 162
+                                     L 250 175
+                                     L 270 162
+                                     Q 280 155 290 145
+                                     Q 280 150 270 156
+                                     L 250 168
+                                     L 230 156
+                                     Q 220 150 210 145 Z" 
+                                  fill="rgba(0,0,0,0.4)"/>
+                            
+                            <!-- Left collar -->
+                            <path d="M 210 142 
+                                     L 230 152
+                                     L 248 165
+                                     L 245 169
+                                     L 225 157
+                                     L 208 148
+                                     Z" 
+                                  fill="white" 
+                                  stroke="rgba(0,0,0,0.2)" 
+                                  stroke-width="1.5"/>
+                            
+                            <!-- Right collar -->
+                            <path d="M 290 142 
+                                     L 270 152
+                                     L 252 165
+                                     L 255 169
+                                     L 275 157
+                                     L 292 148
+                                     Z" 
+                                  fill="white" 
+                                  stroke="rgba(0,0,0,0.2)" 
+                                  stroke-width="1.5"/>
+                            
+                            <!-- Collar gradient for depth -->
+                            <path d="M 210 142 
+                                     L 230 152
+                                     L 248 165
+                                     L 245 169
+                                     L 225 157
+                                     L 208 148
+                                     Z" 
+                                  fill="url(#sleeveLeftGradient)" 
+                                  opacity="0.15"/>
+                            
+                            <path d="M 290 142 
+                                     L 270 152
+                                     L 252 165
+                                     L 255 169
+                                     L 275 157
+                                     L 292 148
+                                     Z" 
+                                  fill="url(#sleeveRightGradient)" 
+                                  opacity="0.15"/>
+                            
+                            <!-- Collar stitching details -->
+                            <path d="M 212 144 L 228 153 L 246 166" 
+                                  stroke="rgba(0,0,0,0.15)" 
+                                  stroke-width="0.8" 
+                                  stroke-dasharray="2,2" 
+                                  fill="none"/>
+                            <path d="M 288 144 L 272 153 L 254 166" 
+                                  stroke="rgba(0,0,0,0.15)" 
+                                  stroke-width="0.8" 
+                                  stroke-dasharray="2,2" 
+                                  fill="none"/>
+                        </g>
+                        
+                        <!-- Bottom hem with ribbed detail -->
+                        <ellipse cx="250" cy="582" rx="175" ry="8" 
+                                 fill="rgba(0,0,0,0.2)"/>
+                        <path d="M 80 577 Q 250 582 420 577" 
+                              stroke="rgba(0,0,0,0.25)" 
+                              stroke-width="3" 
+                              fill="none"/>
+                        <path d="M 82 580 Q 250 585 418 580" 
+                              stroke="rgba(255,255,255,0.1)" 
+                              stroke-width="1.5" 
+                              fill="none"/>
+                    </svg>
+                    
+                    <div class="jersey-text-name" id="previewName"></div>
+                    <div class="jersey-text-number" id="previewNumber">10</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentColor = '#DC143C';
+        let currentPattern = 'none';
+
+        function showCustomization() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('customizationPage').classList.add('active');
+        }
+
+        function showHome() {
+            document.getElementById('homePage').style.display = 'flex';
+            document.getElementById('customizationPage').classList.remove('active');
+        }
+
+        function darkenColor(color, percent) {
+            const num = parseInt(color.replace("#",""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) - amt;
+            const G = (num >> 8 & 0x00FF) - amt;
+            const B = (num & 0x0000FF) - amt;
+            return "#" + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 +
+                (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255))
+                .toString(16).slice(1);
+        }
+
+        function changeColor(color, element) {
+            currentColor = color;
+            
+            // Update jersey body
+            document.getElementById('jerseyBody').setAttribute('fill', color);
+            
+            // Update sleeves with slightly darker shade
+            const darkerColor = darkenColor(color, 8);
+            const leftSleevePath = document.querySelector('#leftSleeveGroup path:first-child');
+            const rightSleevePath = document.querySelector('#rightSleeveGroup path:first-child');
+            
+            if (leftSleevePath) leftSleevePath.setAttribute('fill', darkerColor);
+            if (rightSleevePath) rightSleevePath.setAttribute('fill', darkerColor);
+
+            // Update active state
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function updateName() {
+            const name = document.getElementById('playerName').value.toUpperCase();
+            document.getElementById('previewName').textContent = name;
+        }
+
+        function updateNumber() {
+            let number = document.getElementById('jerseyNumber').value;
+            if (number < 0) number = 0;
+            if (number > 99) number = 99;
+            document.getElementById('jerseyNumber').value = number;
+            document.getElementById('previewNumber').textContent = number || '10';
+        }
+
+        function changePattern(pattern, element) {
+            currentPattern = pattern;
+            const overlay = document.getElementById('patternOverlay')F
+            
+            if (pattern === 'none') {
+                overlay.setAttribute('fill', 'none');
+            } else if (pattern === 'stripes') {
+                overlay.setAttribute('fill', 'url(#stripesPattern)');
+            } else if (pattern === 'dots') {
+                overlay.setAttribute('fill', 'url(#dotsPattern)');
+            } else if (pattern === 'diagonal') {
+                overlay.setAttribute('fill', 'url(#diagonalPattern)');
+            } else if (pattern === 'chevron') {
+                overlay.setAttribute('fill', 'url(#chevronPattern)');
+            } else if (pattern === 'check') {
+                overlay.setAttribute('fill', 'url(#checkPattern)');
+            } else if (pattern === 'horizontal') {
+                overlay.setAttribute('fill', 'url(#horizontalPattern)');
+            } else if (pattern === 'hexagon') {
+                overlay.setAttribute('fill', 'url(#hexagonPattern)');
+            } else if (pattern === 'gradient') {
+                overlay.setAttribute('fill', 'url(#gradientPattern)');
+            }
+
+            // Update active state
+            document.querySelectorAll('.pattern-option').forEach(opt => opt.classList.remove('active'));
+            element.classList.add('active');
+        }
+    </script>
+</body>
+</html>
