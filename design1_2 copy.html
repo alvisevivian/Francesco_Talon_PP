@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jersey Designer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        /* HAMBURGER MENU */
+        .hamburger-menu {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            cursor: pointer;
+            background: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .hamburger-menu:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .hamburger-line {
+            width: 30px;
+            height: 3px;
+            background: #1e3c72;
+            margin: 6px 0;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+
+        /* DROPDOWN MENU */
+        .dropdown-menu {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s;
+            z-index: 999;
+            min-width: 200px;
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            padding: 16px 24px;
+            color: #333;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f7fa;
+            color: #1e3c72;
+        }
+
+        .dropdown-item.active-page {
+            background: #1e3c72;
+            color: white;
+        }
+
+        /* HOME PAGE */
+        .home-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 80px 20px 40px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .home-page h1 {
+            font-size: 4rem;
+            color: white;
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .home-page>p {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto 50px;
+        }
+
+        .start-btn {
+            background: white;
+            color: #1e3c72;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* PHOTO GALLERY */
+        .photo-gallery {
+            width: 100%;
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .photo-item {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s;
+        }
+
+        .photo-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-horizontal {
+            width: 100%;
+            height: 400px;
+        }
+
+        .photo-vertical {
+            height: 500px;
+        }
+
+        @media (max-width: 768px) {
+            .photo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .photo-horizontal {
+                height: 300px;
+            }
+
+            .photo-vertical {
+                height: 400px;
+            }
+        }
+
+        /* INFO SECTIONS */
+        .info-sections {
+            width: 100%;
+            max-width: 1200px;
+            margin: 80px auto 0;
+            padding: 0 20px 60px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 50px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-card h2 {
+            color: #1e3c72;
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .info-card p {
+            color: #333;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        .info-card ul {
+            margin-top: 20px;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .info-card li {
+            color: #555;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            padding-left: 30px;
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .info-card li::before {
+            content: "⚽";
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        .info-card-content {
+            display: grid;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .info-card-content.horizontal-layout {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .info-card-content.vertical-layout {
+            grid-template-columns: 2fr 1fr;
+        }
+
+        .info-image {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+            object-fit: cover;
+        }
+
+        .info-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .info-image.horizontal {
+            aspect-ratio: 16/9;
+        }
+
+        .info-image.vertical {
+            aspect-ratio: 3/4;
+        }
+
+        @media (max-width: 768px) {
+
+            .info-card-content.horizontal-layout,
+            .info-card-content.vertical-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* CUSTOMIZATION PAGE */
+        .customization-page {
+            display: none;
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding-top: 80px;
+        }
+
+        .customization-page.active {
+            display: block;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .header h2 {
+            color: #1e3c72;
+            font-size: 1.8rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 0;
+            max-width: 1400px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls-section {
+            padding: 40px;
+            background: #fafafa;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .controls-section h3 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #1e3c72;
+            padding-bottom: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 30px;
+        }
+
+        .control-group label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .control-group input[type="text"],
+        .control-group input[type="number"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .control-group input:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .color-option {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.05);
+        }
+
+        .color-option.active {
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #1e3c72;
+        }
+
+        .pattern-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .pattern-option {
+            padding: 14px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .pattern-option:hover {
+            border-color: #1e3c72;
+        }
+
+        .pattern-option.active {
+            background: #1e3c72;
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        /* JERSEY PREVIEW */
+        .preview-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .preview-section h3 {
+            color: #333;
+            margin-bottom: 40px;
+            font-size: 1.6rem;
+        }
+
+        .jersey-container {
+            position: relative;
+            width: 500px;
+            height: 600px;
+            max-width: 100%;
+        }
+
+        /* LAYERS FOR REALISTIC JERSEY */
+        #jersey-layers {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .jersey-shape-mask {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            /* This will be set by JS using mask-image */
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+        }
+
+        .jersey-color-layer {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: background 0.3s;
+        }
+
+        .jersey-pattern-layer {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            mix-blend-mode: normal;
+            /* Varies based on pattern */
+            opacity: 0.8;
+        }
+
+        /* TEXTURE OVERLAY - The processed white jersey image */
+        .jersey-texture-layer {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            mix-blend-mode: multiply;
+            /* Key for realistic shading */
+            pointer-events: none;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 10;
+        }
+
+        /* HIGHLIGHT OVERLAY - Adds sheen/gloss */
+        .jersey-highlight-layer {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            mix-blend-mode: soft-light;
+            /* or screen/hard-light depending on preference */
+            pointer-events: none;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.6;
+            z-index: 11;
+            /* Topmost layer */
+        }
+
+        /* TEXT LAYERS kept from original but adjusted positions */
+        .jersey-text-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -40%);
+            font-size: 150px;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.95);
+            /* Realistic border and subtle drop shadow for depth */
+            -webkit-text-stroke: 3px rgba(0, 0, 0, 0.85);
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            pointer-events: none;
+            letter-spacing: -5px;
+            opacity: 0.95;
+            z-index: 5;
+            /* Ensure it's above color but below texture */
+        }
+
+        .jersey-text-name {
+            position: absolute;
+            top: 32%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 36px;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.95);
+            /* Realistic border */
+            -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.85);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            pointer-events: none;
+            font-family: 'Arial Black', sans-serif;
+            opacity: 0.95;
+            white-space: nowrap;
+            z-index: 5;
+        }
+
+        /* Ensure texture is on top */
+        .jersey-texture-layer {
+            z-index: 10;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-section {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+
+            .jersey-container {
+                width: 400px;
+                height: 480px;
+            }
+
+            .jersey-text-number {
+                font-size: 140px;
+            }
+
+            .jersey-text-name {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .home-page h1 {
+                font-size: 3rem;
+            }
+
+            .info-card {
+                padding: 35px 25px;
+            }
+
+            .info-card h2 {
+                font-size: 1.8rem;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .header h2 {
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin: 20px;
+            }
+
+            .controls-section {
+                padding: 30px 20px;
+            }
+
+            .jersey-container {
+                width: 320px;
+                height: 390px;
+            }
+
+            .jersey-text-number {
+                font-size: 110px;
+            }
+
+            .jersey-text-name {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HAMBURGER MENU -->
+    <div class="hamburger-menu" onclick="toggleDropdown()">
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+    </div>
+
+    <!-- DROPDOWN MENU -->
+    <div class="dropdown-menu" id="dropdownMenu">
+        <div class="dropdown-item active-page" onclick="navigateToHome()">
+            🏠 Home
+        </div>
+        <div class="dropdown-item" onclick="navigateToCustomization()">
+            ⚽ Jersey Designer
+        </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div class="home-page" id="homePage">
+        <h1>⚽ Jersey Designer</h1>
+        <p>
+            Create and customize your own soccer jersey! Choose colors, add your name and number,
+            and create a unique kit that represents your style. Perfect for school projects and sports teams.
+        </p>
+        <button class="start-btn" onclick="showCustomization(); updateActiveMenuItem('customization');">Start
+            Creating</button>
+
+        <!-- PHOTO GALLERY skipped for brevity in update, keeping existing content if any -->
+
+        <!-- INFO SECTIONS -->
+        <div class="info-sections">
+            <div class="info-card">
+                <h2>🎨 About This Project</h2>
+                <div class="info-card-content horizontal-layout">
+                    <div>
+                        <p>
+                            Jersey Designer is an interactive web application that allows you to design custom soccer
+                            jerseys with ease.
+                            This project was created to combine web development skills with the passion for football,
+                            offering users
+                            a creative platform to express their team spirit.
+                        </p>
+                        <ul>
+                            <li>Real-time visual preview with realistic jersey rendering</li>
+                            <li>Multiple color options and pattern designs</li>
+                            <li>Customizable pattern colors for unique combinations</li>
+                            <li>Responsive design that works on all devices</li>
+                            <li>Perfect for team projects, presentations, or just for fun</li>
+                        </ul>
+                    </div>
+                    <img src="foto1.jpeg" alt="Jersey Designer Project" class="info-image horizontal">
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>⚽ Passion for Football</h2>
+                <div class="info-card-content vertical-layout">
+                    <div>
+                        <p>
+                            Football is more than just a game—it's a universal language that brings people together.
+                            This project
+                            was born from a deep love for the beautiful game and the iconic jerseys that represent
+                            teams, cities,
+                            and dreams around the world.
+                        </p>
+                        <p style="margin-top: 20px;">
+                            From the classic stripes of legendary clubs to the bold colors of national teams, every
+                            jersey tells
+                            a story. With Jersey Designer, you can create your own chapter in football history. Whether
+                            you're
+                            designing for your local team, a school project, or imagining your dream kit, this tool puts
+                            the
+                            power of design in your hands.
+                        </p>
+                    </div>
+                    <img src="foto2.jpeg" alt="Passion for Football" class="info-image vertical">
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>🚀 Features & Technology</h2>
+                <div class="info-card-content vertical-layout">
+                    <div>
+                        <p>
+                            Built with modern web technologies, Jersey Designer combines SVG graphics, CSS animations,
+                            and
+                            JavaScript interactivity to create a seamless design experience.
+                        </p>
+                        <ul>
+                            <li>SVG-based jersey rendering for crisp, scalable graphics</li>
+                            <li>Dynamic pattern generation with customizable colors</li>
+                            <li>Realistic fabric textures and lighting effects</li>
+                            <li>Intuitive interface with instant visual feedback</li>
+                            <li>No installation required—works directly in your browser</li>
+                        </ul>
+                    </div>
+                    <img src="foto3.jpeg" alt="Features and Technology" class="info-image vertical">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMIZATION PAGE -->
+    <div class="customization-page" id="customizationPage">
+        <div class="header">
+            <h2>⚽ Jersey Designer</h2>
+        </div>
+
+        <div class="main-content">
+            <div class="controls-section">
+                <h3>Customize Your Jersey</h3>
+
+                <!-- Jersey Color -->
+                <div class="control-group">
+                    <label>Main Color</label>
+                    <div class="color-options">
+                        <div class="color-option active" style="background: #DC143C;"
+                            onclick="changeColor('#DC143C', this)" title="Red"></div>
+                        <div class="color-option" style="background: #1E88E5;" onclick="changeColor('#1E88E5', this)"
+                            title="Blue"></div>
+                        <div class="color-option" style="background: #43A047;" onclick="changeColor('#43A047', this)"
+                            title="Green"></div>
+                        <div class="color-option" style="background: #FFB300;" onclick="changeColor('#FFB300', this)"
+                            title="Yellow"></div>
+                        <div class="color-option" style="background: #8E24AA;" onclick="changeColor('#8E24AA', this)"
+                            title="Purple"></div>
+                        <div class="color-option" style="background: #F4511E;" onclick="changeColor('#F4511E', this)"
+                            title="Orange"></div>
+                        <div class="color-option" style="background: #212121;" onclick="changeColor('#212121', this)"
+                            title="Black"></div>
+                        <div class="color-option" style="background: #FFFFFF; border: 2px solid #ddd;"
+                            onclick="changeColor('#FFFFFF', this)" title="White"></div>
+                    </div>
+                    <!-- Custom Color Picker -->
+                    <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                        <label for="customJerseyColor" style="font-size: 0.9rem; margin: 0;">Custom:</label>
+                        <input type="color" id="customJerseyColor" oninput="changeColor(this.value, null)"
+                            value="#DC143C" style="cursor: pointer;">
+                    </div>
+                </div>
+
+                <!-- Player Name & Size -->
+                <div class="control-group">
+                    <label>Player Name</label>
+                    <input type="text" id="playerName" placeholder="Enter name" maxlength="12" oninput="updateName()">
+                    <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
+                        <label style="font-size: 0.8rem; margin: 0; min-width: 40px;">Size:</label>
+                        <input type="range" id="nameSize" min="20" max="60" value="36"
+                            oninput="updateNameSize(this.value)" style="flex: 1;">
+                    </div>
+                </div>
+
+                <!-- Jersey Number & Size -->
+                <div class="control-group">
+                    <label>Jersey Number</label>
+                    <input type="number" id="jerseyNumber" placeholder="0-99" min="0" max="99" value="10"
+                        oninput="updateNumber()">
+                    <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
+                        <label style="font-size: 0.8rem; margin: 0; min-width: 40px;">Size:</label>
+                        <input type="range" id="numberSize" min="100" max="250" value="150"
+                            oninput="updateNumberSize(this.value)" style="flex: 1;">
+                    </div>
+                </div>
+
+                <!-- Pattern -->
+                <div class="control-group">
+                    <label>Pattern/Design</label>
+                    <div class="pattern-options">
+                        <div class="pattern-option active" onclick="changePattern('none', this)">None</div>
+                        <div class="pattern-option" onclick="changePattern('stripes', this)">Stripes</div>
+                        <div class="pattern-option" onclick="changePattern('horizontal', this)">Horizontal</div>
+                        <div class="pattern-option" onclick="changePattern('dots', this)">Dots</div>
+                        <div class="pattern-option" onclick="changePattern('diagonal', this)">Diagonal</div>
+                        <div class="pattern-option" onclick="changePattern('chevron', this)">Chevron</div>
+                        <div class="pattern-option" onclick="changePattern('check', this)">Checker</div>
+                        <div class="pattern-option" onclick="changePattern('hexagon', this)">Hexagon</div>
+                        <div class="pattern-option" onclick="changePattern('gradient', this)">Gradient</div>
+                    </div>
+                </div>
+
+                <!-- Pattern Color -->
+                <div class="control-group" id="patternColorGroup" style="display: none;">
+                    <label>Pattern Color</label>
+                    <div class="color-options">
+                        <div class="color-option pattern-color" style="background: #FFFFFF; border: 2px solid #ddd;"
+                            onclick="changePatternColor('#FFFFFF', this)" title="White"></div>
+                        <div class="color-option pattern-color" style="background: #212121;"
+                            onclick="changePatternColor('#212121', this)" title="Black"></div>
+                        <div class="color-option pattern-color" style="background: #FFD700;"
+                            onclick="changePatternColor('#FFD700', this)" title="Gold"></div>
+                        <div class="color-option pattern-color" style="background: #1E88E5;"
+                            onclick="changePatternColor('#1E88E5', this)" title="Blue"></div>
+                        <div class="color-option pattern-color" style="background: #DC143C;"
+                            onclick="changePatternColor('#DC143C', this)" title="Red"></div>
+                        <div class="color-option pattern-color" style="background: #43A047;"
+                            onclick="changePatternColor('#43A047', this)" title="Green"></div>
+                        <div class="color-option pattern-color" style="background: #F4511E;"
+                            onclick="changePatternColor('#F4511E', this)" title="Orange"></div>
+                        <div class="color-option pattern-color" style="background: #8E24AA;"
+                            onclick="changePatternColor('#8E24AA', this)" title="Purple"></div>
+                    </div>
+                    <!-- Custom Pattern Color Picker -->
+                    <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                        <label for="customPatternColor" style="font-size: 0.9rem; margin: 0;">Custom:</label>
+                        <input type="color" id="customPatternColor" oninput="changePatternColor(this.value, null)"
+                            value="#ffffff" style="cursor: pointer;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h3>Live Preview</h3>
+                <div class="jersey-container">
+                    <!-- SVG FOR FILTERS -->
+                    <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+                        <defs>
+                            <filter id="textDisplacement">
+                                <feImage id="displacementImage" result="displacementMap" x="0" y="0" width="100%"
+                                    height="100%" preserveAspectRatio="none" />
+                                <feDisplacementMap in="SourceGraphic" in2="displacementMap" scale="25"
+                                    xChannelSelector="R" yChannelSelector="R" />
+                                <feGaussianBlur stdDeviation="0.5" result="blurred" />
+                                <feComposite operator="in" in="blurred" in2="SourceGraphic" result="softText" />
+                                <feBlend mode="multiply" in2="softText" in="displacementMap" alpha="0.2" />
+                            </filter>
+                        </defs>
+                    </svg>
+                    <div id="jersey-layers">
+                        <div class="jersey-shape-mask" id="shapeMask">
+                            <div class="jersey-color-layer" id="colorLayer" style="background: #DC143C;"></div>
+                            <div class="jersey-pattern-layer" id="patternLayer"></div>
+                        </div>
+                        <div class="jersey-texture-layer" id="textureLayer"></div>
+                        <!-- HIGHLIGHT TEXTURE (Screen/Soft Light) for sheen -->
+                        <div class="jersey-highlight-layer" id="highlightLayer"></div>
+
+                        <div class="jersey-text-name" id="previewName"></div>
+                        <div class="jersey-text-number" id="previewNumber">10</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="processingCanvas" style="display: none;"></canvas>
+
+    <script>
+        let currentColor = '#DC143C';
+        let currentPattern = 'none';
+        let currentPatternColor = 'rgba(255,255,255,0.3)';
+        let jerseyImageData = null;
+
+        // Initialize on load
+        window.addEventListener('load', function () {
+            processJerseyImage();
+        });
+
+        function processJerseyImage() {
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.src = 'jersey_base.png'; // Ensure this file is in the same directory
+
+            img.onload = function () {
+                const canvas = document.getElementById('processingCanvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+
+                // CHROMA KEY: Remove Green Background
+                // Target Green: Approx rgb(0, 255, 0)
+                // We'll look for pixels where Green is dominant
+
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+
+                    // Simple green screen condition: G is significantly larger than R and B
+                    if (g > 100 && g > r * 1.4 && g > b * 1.4) {
+                        data[i + 3] = 0; // Make transparent
+                    }
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+                jerseyImageData = canvas.toDataURL('image/png');
+
+                // Apply to layers
+                applyJerseyAssets(jerseyImageData);
+            };
+
+            img.onerror = function () {
+                console.error("Could not load jersey_base.png. Please ensure the file exists.");
+                // Fallback or alert if needed
+            };
+        }
+
+        function applyJerseyAssets(dataUrl) {
+            // Apply as mask for the container (clips color/patterns to jersey shape)
+            const shapeMask = document.getElementById('shapeMask');
+            shapeMask.style.webkitMaskImage = `url(${dataUrl})`;
+            shapeMask.style.maskImage = `url(${dataUrl})`;
+
+            // Apply as texture overlay (provides the fabric folds/shadows)
+            const textureLayer = document.getElementById('textureLayer');
+            textureLayer.style.backgroundImage = `url(${dataUrl})`;
+
+            // Apply same image to Highlight Layer
+            const highlightLayer = document.getElementById('highlightLayer');
+            highlightLayer.style.backgroundImage = `url(${dataUrl})`;
+
+            // Apply same image to Displacement Map
+            const displacementImage = document.getElementById('displacementImage');
+            displacementImage.setAttribute('href', dataUrl);
+
+            // Dynamically apply filter to text now that image is loaded
+            // This prevents the text from disappearing if the filter is broken initially
+            // document.getElementById('previewName').style.filter = 'url(#textDisplacement)';
+            // document.getElementById('previewNumber').style.filter = 'url(#textDisplacement)';
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById('dropdownMenu');
+            dropdown.classList.toggle('active');
+        }
+
+        function navigateToHome() {
+            showHome();
+            toggleDropdown();
+            updateActiveMenuItem('home');
+        }
+
+        function navigateToCustomization() {
+            showCustomization();
+            toggleDropdown();
+            updateActiveMenuItem('customization');
+        }
+
+        function updateActiveMenuItem(page) {
+            const dropdownItems = document.querySelectorAll('.dropdown-item');
+            dropdownItems.forEach(item => item.classList.remove('active-page'));
+
+            if (page === 'home') {
+                dropdownItems[0].classList.add('active-page');
+            } else {
+                dropdownItems[1].classList.add('active-page');
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const dropdown = document.getElementById('dropdownMenu');
+            const hamburger = document.querySelector('.hamburger-menu');
+
+            if (!dropdown.contains(event.target) && !hamburger.contains(event.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        function showCustomization() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('customizationPage').classList.add('active');
+            // Trigger process again in case it failed first time (e.g. if hidden)
+            if (!jerseyImageData) processJerseyImage();
+        }
+
+        function showHome() {
+            document.getElementById('homePage').style.display = 'flex';
+            document.getElementById('customizationPage').classList.remove('active');
+        }
+
+        function changeColor(color, element) {
+            currentColor = color;
+            document.getElementById('colorLayer').style.background = color;
+
+            // Update active state for presets
+            document.querySelectorAll('.color-option:not(.pattern-color)').forEach(opt => opt.classList.remove('active'));
+            if (element) {
+                element.classList.add('active');
+                // Sync picker with preset
+                document.getElementById('customJerseyColor').value = color;
+            } else {
+                // If coming from picker, convert color to hex if needed for consistency, though input value is hex
+            }
+        }
+
+        function updateName() {
+            const name = document.getElementById('playerName').value.toUpperCase();
+            document.getElementById('previewName').textContent = name;
+        }
+
+        function updateNameSize(size) {
+            document.getElementById('previewName').style.fontSize = `${size}px`;
+        }
+
+        function updateNumber() {
+            let number = document.getElementById('jerseyNumber').value;
+            if (number < 0) number = 0;
+            if (number > 99) number = 99;
+            document.getElementById('jerseyNumber').value = number;
+            document.getElementById('previewNumber').textContent = number || '10';
+        }
+
+        function updateNumberSize(size) {
+            document.getElementById('previewNumber').style.fontSize = `${size}px`;
+        }
+
+        function changePatternColor(color, element) {
+            // Convert hex to rgba with opacity
+            let r, g, b;
+            if (color.startsWith('#')) {
+                const hex = color.replace('#', '');
+                r = parseInt(hex.substr(0, 2), 16);
+                g = parseInt(hex.substr(2, 2), 16);
+                b = parseInt(hex.substr(4, 2), 16);
+            } else {
+                // Handle basic RGB parsing if needed, but input type color gives hex
+                r = 255; g = 255; b = 255;
+            }
+
+            currentPatternColor = `rgba(${r},${g},${b},0.4)`;
+
+            // Update active state
+            document.querySelectorAll('.pattern-color').forEach(opt => opt.classList.remove('active'));
+            if (element) {
+                element.classList.add('active');
+                // Sync picker
+                document.getElementById('customPatternColor').value = color;
+            }
+
+            // Reapply current pattern with new color
+            updatePatternStyle();
+        }
+
+        function changePattern(pattern, element) {
+            currentPattern = pattern;
+            const patternLayer = document.getElementById('patternLayer');
+            const patternColorGroup = document.getElementById('patternColorGroup');
+
+            if (pattern === 'none') {
+                patternLayer.style.backgroundImage = 'none';
+                patternColorGroup.style.display = 'none';
+            } else {
+                patternColorGroup.style.display = 'block';
+                updatePatternStyle();
+            }
+
+            document.querySelectorAll('.pattern-option').forEach(opt => opt.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function updatePatternStyle() {
+            const patternLayer = document.getElementById('patternLayer');
+            const c = currentPatternColor;
+
+            // Using simple CSS gradients for patterns
+            if (currentPattern === 'stripes') {
+                patternLayer.style.backgroundImage = `repeating-linear-gradient(90deg, transparent, transparent 20px, ${c} 20px, ${c} 40px)`;
+                patternLayer.style.backgroundSize = '100% 100%';
+            } else if (currentPattern === 'horizontal') {
+                patternLayer.style.backgroundImage = `repeating-linear-gradient(0deg, transparent, transparent 20px, ${c} 20px, ${c} 40px)`;
+                patternLayer.style.backgroundSize = '100% 100%';
+            } else if (currentPattern === 'dots') {
+                patternLayer.style.backgroundImage = `radial-gradient(${c} 2px, transparent 2.5px)`;
+                patternLayer.style.backgroundSize = '20px 20px';
+            } else if (currentPattern === 'diagonal') {
+                patternLayer.style.backgroundImage = `repeating-linear-gradient(45deg, transparent, transparent 10px, ${c} 10px, ${c} 20px)`;
+                patternLayer.style.backgroundSize = '100% 100%';
+            } else if (currentPattern === 'check') {
+                patternLayer.style.backgroundImage = `linear-gradient(45deg, ${c} 25%, transparent 25%), linear-gradient(-45deg, ${c} 25%, transparent 25%), linear-gradient(45deg, transparent 75%, ${c} 75%), linear-gradient(-45deg, transparent 75%, ${c} 75%)`;
+                patternLayer.style.backgroundSize = '30px 30px';
+                patternLayer.style.backgroundPosition = '0 0, 0 15px, 15px -15px, -15px 0px';
+            } else if (currentPattern === 'chevron') {
+                patternLayer.style.backgroundImage = `linear-gradient(135deg, ${c} 25%, transparent 25%), linear-gradient(225deg, ${c} 25%, transparent 25%), linear-gradient(45deg, ${c} 25%, transparent 25%), linear-gradient(315deg, ${c} 25%, transparent 25%)`;
+                patternLayer.style.backgroundPosition = '15px 0, 15px 0, 0 0, 0 0';
+                patternLayer.style.backgroundSize = '30px 30px';
+                patternLayer.style.backgroundRepeat = 'repeat';
+            } else if (currentPattern === 'hexagon') {
+                // Simplified hexagon simulation with gradients
+                patternLayer.style.backgroundImage = `radial-gradient(circle, ${c} 20%, transparent 20%)`;
+                patternLayer.style.backgroundSize = '30px 30px';
+                // True hexagon is hard with pure gradients, using dots as fallback mostly or simple simulation
+            } else if (currentPattern === 'gradient') {
+                patternLayer.style.backgroundImage = `linear-gradient(to bottom, transparent, ${c})`;
+                patternLayer.style.backgroundSize = '100% 100%';
+            }
+        }
+    </script>
+</body>
+
+</html>
